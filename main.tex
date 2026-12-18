@@ -24,7 +24,7 @@
 \begin{document}
 
 \title{Receptor Identity, Not Cognate Pairing, Governs Docking Success
-       at the $\alpha$7 Nicotinic Receptor Modulator Site}
+       at the \texorpdfstring{$\alpha$}{alpha-}7 Nicotinic Receptor Modulator Site}
 
 \author{Rayan Abdelaziz}
 \orcid{}
@@ -46,7 +46,7 @@ one shared box, giving 80 runs per preparation arm and 160 in total. Twenty-six 
 80 runs placed a correct pose at rank 1, and every one of those 26 occurred in
 receptor 8V80 or 8V88; 8UTB and 8V82 returned none, including for their own
 ligands. Success varied far more across receptors (0, 11, 0, 15 of 20) than across
-ligands (0, 6, 10, 10 of 20; exact permutation test on cells, $p = 0.029$ against
+ligands (6, 10, 0, 10 of 20; exact permutation test on cells, $p = 0.029$ against
 $p = 0.50$), and the cognate diagonal split two cells at 5/5
 against two at 0/5, so cognate docking was not an upper bound. The two failures
 were mechanistically distinct: 8V82 sampled a 0.71--0.79~\AA\ pose in every seed
@@ -241,6 +241,12 @@ Figure~\ref{fig:matrix} gives arm-1 outcomes for all 16 cells.
 the number in parentheses is the count placing one anywhere in the ranked list.
 Cognate cells are outlined. Every top-1 success in the matrix falls in receptor
 8V80 or 8V88, including for the ligands deposited with 8UTB and 8V82.}
+\Description{A four-by-four grid. Rows are the four modulators, labelled by
+compound name and the PDB entry each was deposited with; columns are the four
+receptor structures. Each cell holds the number of five seeds recovering the
+pose at rank 1, with the any-pose count in parentheses. The 8UTB and 8V82
+columns are zero throughout; the 8V80 and 8V88 columns are five out of five
+except for NS-1738 into 8V80, which is one.}
 \label{fig:matrix}
 \end{figure}
 
@@ -265,9 +271,9 @@ The cognate diagonal is split: 8V88 succeeds 5/5 (0.313--0.332~\AA) and 8V80 5/5
 (0.791--0.828~\AA), while 8V82 is 0/5 at top-1 and 8UTB 0/5 on both measures.
 Pooled, the diagonal gives 10/20 cognate against 16/60 cross, with median rank-1
 RMSD 3.615 against 7.011~\AA --- numbers that read as a cognate advantage but are
-produced by which receptors sit on the diagonal. The clearest counterexample is
+produced by which receptors sit on the diagonal. The clearest counter\-example is
 NS-1738: 0/5 in its own 8UTB, with nothing closer than 5.836~\AA, and 5/5 at
-0.676--0.689~\AA\ in the noncognate 8V88.
+0.676--0.689~\AA\ in the non\-cognate 8V88.
 
 \subsection{Sampling and Scoring Failures Are Distinct}
 
@@ -280,6 +286,12 @@ line, since the rank-1 pose is one of the sampled poses. Points left of the
 vertical criterion and above the horizontal one are scoring failures: a correct
 pose was generated and not ranked first. Points above and right of both are
 sampling failures, where no correct pose was generated.}
+\Description{A scatter plot of 80 points, best-sampled pose RMSD on the
+horizontal axis against rank-1 pose RMSD on the vertical, both in angstroms,
+with cognate and cross runs drawn as different markers. Every point lies on or
+above the identity diagonal. A cluster sits near the origin below both 2
+angstrom criterion lines; a second cluster sits at low best-sampled but high
+rank-1 values; the remainder sit high on both axes.}
 \label{fig:failuremodes}
 \end{figure}
 

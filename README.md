@@ -10,6 +10,19 @@ matrix. Each PAM is docked into each receptor across five seeds, in one shared
 coordinate frame and one shared docking box: 80 runs and up to 720 poses per
 preparation arm, two arms, 160 runs and 1,440 poses in total.
 
+## Status
+
+The AS.410.662 course assignment is submitted and closed. The manuscript has
+since moved past that version and is in revision, mentored by Dr. Alhassan S.
+Yasin, with the 2027 ASCP Annual Meeting as the intended venue (poster and
+Individual Research Report deadline 27 January 2027).
+
+`main.tex` here is the revision, not the submitted version. It differs in
+carrying two figures in Results, in dropping the Results table that Figure 1
+replaces, and in a language pass. None of the numbers changed, with one
+exception: the per-ligand totals are now printed in structure order
+(6, 10, 0, 10) rather than sorted, to match the per-receptor totals beside them.
+
 ## Result in one line
 
 Docking success is organised by **receptor**, not by cognate pairing. All 26
@@ -97,6 +110,11 @@ src/build_notebook.py                    generates the notebook
 src/lint_notebook.py                     static execution-order checker
 src/pose_provenance.py                   identifies which arm a pose set came from
 main.tex, references.bib                 manuscript source
+figures/fig1_matrix.png                  Figure 1, the 4 × 4 matrix
+figures/fig3_failure_modes.png           Figure 2, rank-1 against best-sampled RMSD
+presentation_script.md                   speaking script: deck, then the demo segment
+pitch_script.md                          speaking script for the five-minute pitch
+alpha7_demo.html                         interactive matrix, self-contained, runs offline
 requirements.txt                         pinned environment, same as the notebook's
 ```
 

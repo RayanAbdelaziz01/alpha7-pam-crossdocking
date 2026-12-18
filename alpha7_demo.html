@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>alpha7 PAM cross-docking — live matrix</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141a20;color:#f7f6f2;
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+ padding:20px 28px}
+h1{font-size:25px;font-weight:600;margin:0 0 4px}
+.sub{font-size:15px;color:#8a949e;margin:0 0 15px}
+.wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.panel{background:#1d2630;border:1px solid #2b333b;border-radius:16px;padding:18px}
+table.m{border-collapse:separate;border-spacing:8px}
+table.m th{font-size:14px;color:#8a949e;font-weight:500;padding:4px 6px;text-align:center}
+table.m th.rh{text-align:right;white-space:nowrap}
+td.c{width:100px;height:66px;border-radius:12px;text-align:center;cursor:pointer;
+ border:2px solid transparent;transition:transform .12s,box-shadow .12s;user-select:none}
+td.c:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+td.c .n{font-size:23px;font-weight:600;line-height:1.1;margin-top:9px}
+td.c .s{font-size:12px;opacity:.75}
+td.cog{border-color:#f7f6f2}
+td.sel{outline:3px solid #ffd479;outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#c9d3dc}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px}
+.btn{background:#2b333b;color:#f7f6f2;border:1px solid #3a444e;border-radius:10px;
+ padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#36414c}
+.btn.on{background:#8fb8de;color:#141a20;border-color:#8fb8de;font-weight:600}
+.detail{min-width:386px;flex:1}
+.verdict{font-size:19px;font-weight:600;margin:2px 0 10px}
+table.d{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.d th{text-align:left;color:#8a949e;font-weight:500;padding:4px 8px;
+ border-bottom:1px solid #2b333b;font-size:13px}
+table.d td{padding:5px 8px;border-bottom:1px solid #222a33}
+.ok{color:#7fd1a0}.bad{color:#ff8a9b}.mid{color:#8fb8de}
+.axis{display:flex;gap:26px;margin-top:14px;font-size:15px;color:#c9d3dc;flex-wrap:wrap}
+.axis b{color:#f7f6f2}
+#perm{margin-top:14px}
+#bars{display:flex;align-items:flex-end;gap:2px;height:84px;margin:10px 0 4px}
+#bars div{flex:1;background:#39444f;border-radius:2px 2px 0 0;min-height:1px}
+#bars div.hit{background:#ff8a9b}
+.pwrap{font-size:16px;color:#c9d3dc;line-height:1.5}
+.pwrap b{color:#f7f6f2}
+.hint{font-size:13px;color:#6a7179;margin-top:10px}
+</style></head><body>
+<h1>Docking success at the &alpha;7 PAM site</h1>
+<p class="sub">4 receptors &times; 4 modulators &middot; 5 seeds per cell &middot; 80 runs &middot;
+ outlined cells are cognate &middot; click a cell, or use arrow keys</p>
+
+<div class="wrap">
+ <div class="panel">
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+   <button class="btn on" id="b1">Top-1 success</button>
+   <button class="btn" id="b2">Failure diagnosis</button>
+  </div>
+  <table class="m" id="grid"></table>
+  <div class="legend" id="leg"></div>
+  <div class="axis" id="ax"></div>
+ </div>
+
+ <div class="panel detail">
+  <div style="font-size:13px;color:#8a949e;letter-spacing:1px" id="dtitle"></div>
+  <div class="verdict" id="dverd"></div>
+  <table class="d"><thead><tr><th>Seed</th><th>Rank-1 RMSD</th>
+   <th>Best sampled</th><th>at rank</th></tr></thead><tbody id="dbody"></tbody></table>
+  <div class="hint" id="dnote"></div>
+
+  <div id="perm">
+   <button class="btn" id="bp">Run exact permutation test</button>
+   <div id="bars" style="display:none"></div>
+   <div class="pwrap" id="pout"></div>
+  </div>
+ </div>
+</div>
+
+<script>
+const M={"L":["8UTB","8V80","8V82","8V88"],"N":{"8UTB":"NS-1738","8V80":"TQS","8V82":"PNU-120596","8V88":"GAT107"},"D":{"8UTB|8UTB":[[2026,7.83,5.9,3],[2027,7.84,5.87,3],[2028,7.83,5.84,3],[2029,7.82,5.87,3],[2030,7.81,5.88,3]],"8UTB|8V80":[[2026,0.71,0.71,1],[2027,7.6,0.75,2],[2028,7.59,0.75,2],[2029,7.59,0.74,2],[2030,7.58,0.72,2]],"8UTB|8V82":[[2026,8.58,6.3,5],[2027,10.23,6.61,5],[2028,10.22,6.61,5],[2029,10.23,6.63,5],[2030,10.23,6.61,5]],"8UTB|8V88":[[2026,0.68,0.68,1],[2027,0.69,0.69,1],[2028,0.69,0.69,1],[2029,0.68,0.68,1],[2030,0.68,0.68,1]],"8V80|8UTB":[[2026,7.02,7.02,1],[2027,7.0,7.0,1],[2028,6.99,6.99,1],[2029,6.98,6.67,6],[2030,7.0,7.0,1]],"8V80|8V80":[[2026,0.83,0.83,1],[2027,0.82,0.82,1],[2028,0.81,0.81,1],[2029,0.82,0.82,1],[2030,0.79,0.79,1]],"8V80|8V82":[[2026,7.14,4.09,2],[2027,7.16,4.13,2],[2028,7.15,4.11,2],[2029,7.15,4.11,2],[2030,7.16,4.11,2]],"8V80|8V88":[[2026,1.31,1.31,1],[2027,1.32,1.32,1],[2028,1.29,1.29,1],[2029,1.34,1.34,1],[2030,1.32,1.32,1]],"8V82|8UTB":[[2026,7.98,5.05,7],[2027,7.98,1.15,7],[2028,7.98,1.04,7],[2029,7.99,1.06,7],[2030,7.97,5.11,7]],"8V82|8V80":[[2026,6.54,6.19,8],[2027,6.54,5.45,8],[2028,6.55,5.38,9],[2029,6.54,5.54,5],[2030,6.55,5.58,3]],"8V82|8V82":[[2026,6.41,0.74,2],[2027,6.46,0.78,2],[2028,6.4,0.79,2],[2029,6.41,0.73,2],[2030,6.41,0.71,2]],"8V82|8V88":[[2026,6.44,6.08,4],[2027,6.43,6.07,5],[2028,6.45,5.27,9],[2029,6.43,6.07,4],[2030,6.43,6.1,8]],"8V88|8UTB":[[2026,8.66,4.35,5],[2027,8.66,4.37,6],[2028,8.66,4.36,6],[2029,8.66,4.38,6],[2030,8.64,4.36,6]],"8V88|8V80":[[2026,0.36,0.36,1],[2027,0.36,0.36,1],[2028,0.35,0.35,1],[2029,0.39,0.39,1],[2030,0.36,0.36,1]],"8V88|8V82":[[2026,7.9,3.6,2],[2027,7.9,3.61,2],[2028,7.9,3.6,2],[2029,7.9,3.62,2],[2030,7.9,3.62,2]],"8V88|8V88":[[2026,0.31,0.31,1],[2027,0.33,0.33,1],[2028,0.33,0.33,1],[2029,0.33,0.33,1],[2030,0.33,0.33,1]]}}, L=M.L, N=M.N, D=M.D;
+let mode=0, sel=['8V82','8V82'];
+const cnt={}, rec={}, lig={};
+L.forEach(r=>rec[r]=0); L.forEach(l=>lig[l]=0);
+for(const lg of L) for(const rc of L){
+  const k=lg+'|'+rc, n=D[k].filter(s=>s[1]<2).length;
+  cnt[k]=n; rec[rc]+=n; lig[lg]+=n;
+}
+function strength(k){
+  const s=D[k], d=diag(k);
+  if(d===2) return cnt[k]+'/5 top-1';
+  if(d===1){ const h=s.filter(x=>x[2]<2);
+    return h.length+'/5 · rank '+Math.min(...h.map(x=>x[3])); }
+  return 'best '+Math.min(...s.map(x=>x[2])).toFixed(2)+' Å';
+}
+function diag(k){
+  const s=D[k];
+  if(s.filter(x=>x[1]<2).length>0) return 2;        // success
+  if(s.filter(x=>x[2]<2).length>0) return 1;        // scoring failure
+  return 0;                                          // sampling failure
+}
+const SUC=['#1f2730','#24404a','#245a52','#1f7355','#258a5c','#31a567'];
+function paint(){
+  let h='<tr><th></th>'+L.map(r=>'<th>'+r+'</th>').join('')+'</tr>';
+  for(const lg of L){
+    h+='<tr><th class="rh">'+lg+'<br><span style="font-size:11px;opacity:.7">'+N[lg]+'</span></th>';
+    for(const rc of L){
+      const k=lg+'|'+rc, n=cnt[k];
+      let bg,txt;
+      if(mode===0){ bg=SUC[n]; txt=n+'/5'; }
+      else { const d=diag(k); bg=['#5e2430','#24435e','#1f7355'][d]; txt=['sampling','scoring','success'][d]; }
+      const sub = mode? strength(k) : n+'/5 top-1';
+      const cls='c'+(lg===rc?' cog':'')+(sel[0]===lg&&sel[1]===rc?' sel':'');
+      h+='<td class="'+cls+'" style="background:'+bg+'" data-l="'+lg+'" data-r="'+rc+'">'+
+         '<div class="n" style="'+(mode?'font-size:17px':'')+'">'+txt+'</div>'+
+         '<div class="s">'+(mode?sub:'seeds')+'</div></td>';
+    }
+    h+='</tr>';
+  }
+  document.getElementById('grid').innerHTML=h;
+  document.querySelectorAll('td.c').forEach(td=>td.onclick=()=>{
+    sel=[td.dataset.l,td.dataset.r]; paint(); detail();
+  });
+  document.getElementById('leg').innerHTML = mode===0
+   ? '<span><i class="sw" style="background:#31a567"></i>5/5 seeds</span>'+
+     '<span><i class="sw" style="background:#24404a"></i>partial</span>'+
+     '<span><i class="sw" style="background:#1f2730"></i>0/5</span>'+
+     '<span style="color:#8a949e">white border = cognate</span>'
+   : '<span><i class="sw" style="background:#1f7355"></i>succeeds</span>'+
+     '<span><i class="sw" style="background:#24435e"></i>scoring failure — right pose found, ranked below 1</span>'+
+     '<span><i class="sw" style="background:#5e2430"></i>sampling failure — right pose never generated</span>';
+  document.getElementById('ax').innerHTML=
+   '<span>By receptor: <b>'+L.map(r=>rec[r]).join(' / ')+'</b></span>'+
+   '<span>By modulator: <b>'+L.map(l=>lig[l]).join(' / ')+'</b></span>'+
+   '<span>Total <b>26 / 80</b></span>';
+}
+function detail(){
+  const lg=sel[0], rc=sel[1], k=lg+'|'+rc, s=D[k], d=diag(k), n=cnt[k];
+  document.getElementById('dtitle').textContent=
+    (lg===rc?'COGNATE — ':'CROSS — ')+N[lg]+' into '+rc;
+  const V=['Sampling failure','Scoring failure','Succeeds'][d];
+  const C=['bad','mid','ok'][d];
+  document.getElementById('dverd').innerHTML=
+    '<span class="'+C+'">'+V+'</span> · '+n+'/5 seeds under 2 Å at rank 1';
+  document.getElementById('dbody').innerHTML=s.map(x=>
+    '<tr><td>'+x[0]+'</td>'+
+    '<td class="'+(x[1]<2?'ok':'bad')+'">'+x[1].toFixed(2)+' Å</td>'+
+    '<td class="'+(x[2]<2?'ok':'bad')+'">'+x[2].toFixed(2)+' Å</td>'+
+    '<td>'+x[3]+'</td></tr>').join('');
+  document.getElementById('dnote').textContent = d===1
+    ? 'A pose under 2 Å reaches the output file in '+s.filter(x=>x[2]<2).length+
+      ' of 5 seeds, best rank '+Math.min(...s.filter(x=>x[2]<2).map(x=>x[3]))+
+      '. Rescoring could recover it; the more seeds and the lower the rank, the stronger that case.'
+    : d===0 ? 'No seed ever generated a pose under 2 Å. Rescoring cannot recover a pose that was never sampled.'
+    : 'The top-ranked pose is near-native.';
+}
+document.getElementById('b1').onclick=()=>{mode=0;b1.className='btn on';b2.className='btn';paint();};
+document.getElementById('b2').onclick=()=>{mode=1;b2.className='btn on';b1.className='btn';paint();};
+document.onkeydown=e=>{
+  const i=L.indexOf(sel[0]), j=L.indexOf(sel[1]);
+  if(e.key==='ArrowDown') sel[0]=L[(i+1)%4];
+  else if(e.key==='ArrowUp') sel[0]=L[(i+3)%4];
+  else if(e.key==='ArrowRight') sel[1]=L[(j+1)%4];
+  else if(e.key==='ArrowLeft') sel[1]=L[(j+3)%4];
+  else return;
+  e.preventDefault(); paint(); detail();
+};
+// exact permutation test over the 16 cell counts
+function ss(f){
+  const m=f.reduce((a,b)=>a+b,0)/4; let r=0,l=0;
+  for(let j=0;j<4;j++){let t=0;for(let i=0;i<4;i++)t+=f[i*4+j];r+=(t-m)*(t-m);}
+  for(let i=0;i<4;i++){let t=0;for(let j=0;j<4;j++)t+=f[i*4+j];l+=(t-m)*(t-m);}
+  return [r,l];
+}
+document.getElementById('bp').onclick=()=>{
+  const flat=[]; for(const lg of L) for(const rc of L) flat.push(cnt[lg+'|'+rc]);
+  const [r0,l0]=ss(flat);
+  const uniq=[...new Set(flat)].sort((a,b)=>a-b);
+  const left={}; uniq.forEach(v=>left[v]=flat.filter(x=>x===v).length);
+  let n=0, ger=0, gel=0; const dist=[];
+  const cur=new Array(16);
+  (function rec(p){
+    if(p===16){ n++; const [a,b]=ss(cur); dist.push(a);
+      if(a>=r0) ger++; if(b>=l0) gel++; return; }
+    for(const v of uniq) if(left[v]>0){ left[v]--; cur[p]=v; rec(p+1); left[v]++; }
+  })(0);
+  const mx=Math.max(...dist), B=26, bins=new Array(B).fill(0);
+  dist.forEach(v=>bins[Math.min(B-1,Math.floor(v/mx*B))]++);
+  const bmx=Math.max(...bins);
+  document.getElementById('bars').style.display='flex';
+  document.getElementById('bars').innerHTML=bins.map((v,i)=>{
+    const lo=i/B*mx;
+    return '<div class="'+(lo>=r0?'hit':'')+'" style="height:'+
+      Math.max(1,v/bmx*84)+'px" title="'+Math.round(lo)+'"></div>';
+  }).join('');
+  document.getElementById('pout').innerHTML=
+   'All <b>'+n.toLocaleString()+'</b> arrangements of the same 16 counts. Observed <b>'+
+   r0+'</b> (red).<br>Receptor axis <b>p = '+(ger/n).toFixed(3)+
+   '</b> &middot; modulator axis <b>p = '+(gel/n).toFixed(3)+'</b>';
+};
+paint(); detail();
+</script></body></html>

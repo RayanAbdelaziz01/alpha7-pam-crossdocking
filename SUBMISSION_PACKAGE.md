@@ -21,7 +21,9 @@ depend on the author's Google Drive.
 | `matrix_runner_arm2.py` | Arm 2 docking runner (PDB2PQR/PROPKA protonation). Differs in one variable. |
 | `analysis.py` | Post-docking stages: posebusters, cluster, contacts, figures. |
 | `alpha7_Technical_Presentation.pptx` | Technical deck, thirteen slides, speaker notes on every slide. |
-| `talk_script.md` | Speaking notes for the technical deck, section by section, with anticipated questions. |
+| `presentation_script.md` | Speaking script for the whole Part 8 presentation: the deck slide by slide, then the demo segment beat by beat, then anticipated questions for both. |
+| `alpha7_demo.html` | Interactive 4 × 4 matrix presented after the deck. Self-contained; opens in any browser with no network. |
+| `figures/` | The two manuscript figures. |
 | `alpha7_Pitch.pptx` | Short pitch deck, six slides, speaker notes on every slide. |
 | `pitch_script.md` | Speaking notes for the pitch deck. |
 | `LICENSE` | MIT. |

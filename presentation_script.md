@@ -1,18 +1,30 @@
-# Talk script — α7 PAM cross-docking
+# Presentation script — α7 PAM cross-docking
 
 AS.410.662 Molecular Modeling for Drug Discovery Lab, semester research project.
+Rayan Abdelaziz, Johns Hopkins University
 
-Ten slides, one per section, for the 5–10 minute technical presentation: target
-≈ 9 minutes spoken, which leaves room to open the notebook at the end. Numbers
-in **bold** are counted from the archived result files; do not paraphrase them
-upward.
+Part 8 technical presentation. Two segments, presented back to back:
 
-**Demo (optional, ~45 s).** Open the notebook from the public repository, run
-the final verification cell, and let it print `ALL CHECKS PASSED — 44/44`. That
-is the shortest possible demonstration that every number in these slides is
-re-derived from the archived runs rather than transcribed.
+| | | |
+|---|---|---|
+| **Part 1** | Slide deck, 10 content slides + 3 reference slides | ≈ 8 min |
+| **Part 2** | Interactive matrix demo, presented separately | ≈ 2 min 30 s |
+| **Part 3** | Anticipated questions | — |
+
+Numbers in **bold** are counted from the archived result files; do not paraphrase
+them upward. Every figure in both segments traces to `matrix_summary.csv` in the
+archived artifact set, re-derived by the notebook's verification cell (44/44
+checks from a clean clone of the public repository).
+
+Demo artifact: https://claude.ai/artifact/T6sExt8hD5VaBUxnj13hH5
+Offline copy: `alpha7_demo.html` — same file, opens in any browser with no network
+
+**Do not preview the demo during the deck.** Close on slide 10's conclusions, move
+past the reference slides, then switch to the page.
 
 ---
+
+# Part 1 — Slide deck
 
 ## Slide 1 — Title
 The α7 nicotinic acetylcholine receptor has four cryo-EM structures, each solved
@@ -246,14 +258,28 @@ disentangled from each other, and none of them is established as the cause.
 ---
 
 ## Slide 10 — Limitations and conclusion
-Four receptors, four ligands — every receptor-level statement rests on n = 4. All
-four structures come from one study, which controls method but means the
-conformational range is that study's range, not the receptor's. Receptors are
-rigid, which is the standard Vina setting and also precisely the assumption a
-cross-docking experiment stresses. Scoring is Vina's function alone, so "scoring
-failure" means that function. Five seeds bound run-to-run variation; they don't
-support distributional claims. And 2 Å is conventional but arbitrary, so I report
-RMSD ranges throughout and you can re-read everything at a different threshold.
+Five limitations, in the order they appear on the slide.
+
+Three of the four pockets are near-identical — they sit inside a tight cluster. So
+the conformational arm of the explanation rests on **one** structure, 8UTB, not on
+a range.
+
+8UTB's deposited pose is also the least certain of the four, and every 8UTB RMSD
+in this study is measured against it. That is a limitation specific to the
+receptor the argument leans on hardest, which is worth saying out loud.
+
+All four structures come from one study. That controls construct and method, but
+it means the conformational range here is that study's range, not the receptor's.
+
+Receptors are rigid, scoring is Vina's function alone — so "scoring failure" means
+that function — and five seeds bound run-to-run variation; they don't support
+distributional claims.
+
+And there is no experimental validation. Nothing here has been tested at the
+bench.
+
+One thing not on the slide, if it comes up: 2 Å is conventional but arbitrary. I
+report RMSD ranges throughout, so everything can be re-read at another threshold.
 
 Three conclusions.
 
@@ -268,6 +294,9 @@ identical in a top-1 success rate. Reporting both measures costs nothing and is
 the difference between knowing you have a problem and knowing which problem you
 have.
 
+And the next experiment is on the slide: ensemble or flexible-receptor docking
+against 8UTB, which tests directly whether that sampling failure is induced fit.
+
 ---
 
 ## Slides 11-13 — References
@@ -281,7 +310,101 @@ ligand definitions with their retrieval date.
 
 ---
 
-## Anticipated questions
+---
+
+# Part 2 — Demo segment
+
+The interactive matrix is presented on its own, after the deck, not embedded in a
+slide. Target ≈ 2 min 30 s.
+
+## Before presenting
+
+- Open the page beforehand and leave the tab parked. It loads once and then runs
+  entirely offline — no network, no Colab, no Python.
+- It opens with **cognate 8V82 already selected**, which is the scoring-failure
+  case. Click elsewhere before speaking, or beat 2 lands on the wrong cell.
+- Click cells rather than using arrow keys. The keys work, but hunting for them
+  under stage lighting is a way to lose your place.
+- Rows are ligands, columns are receptors. Cognate cells are outlined.
+
+---
+
+## Beat 1 — Orient (~20 s)
+
+Stay in **Top-1 success** mode. Point at the axis totals along the bottom.
+
+> "Same matrix you just saw, but now I can open any cell. Sixteen conditions,
+> five seeds each. The totals at the bottom are the whole result: by receptor,
+> zero, eleven, zero, fifteen. By modulator, zero, six, ten, ten. Two receptor
+> columns carry every success in the experiment."
+
+## Beat 2 — What success looks like (~20 s)
+
+Click **cognate 8V88** — bottom right, outlined, 5/5.
+
+> "This is the cognate pair that works. Five seeds, and in every one the rank-one
+> pose is a third of an angstrom from the deposited ligand. Notice the second and
+> third columns are the same number — the best pose the search found *is* the pose
+> that got ranked first. That's what a healthy cell looks like."
+
+## Beat 3 — The scoring failure (~35 s)
+
+Click **cognate 8V82** — third row, third column, outlined.
+
+> "Now the cognate pair that fails. Rank-one is six-point-four angstroms out,
+> every seed. But look at the next column: the search found a pose at
+> zero-point-seven, also every seed — and the column after that says where it
+> ended up. Rank two. The answer was in the output file, one line below the one a
+> screen would take. Five times out of five. This is a scoring failure, and it's
+> recoverable — rescoring reaches it."
+
+## Beat 4 — The sampling failure (~25 s)
+
+Click **cognate 8UTB** — top left, outlined.
+
+> "And the other failing cognate pair. Rank one is seven-point-eight out. But the
+> best pose found is five-point-eight — nothing close was ever generated. No
+> rescoring reaches a pose that doesn't exist. Same zero out of five as the last
+> cell. Completely different problem."
+
+## Beat 5 — The reveal (~25 s)
+
+Click **Failure diagnosis**.
+
+> "So let me recolour the whole matrix by failure type rather than success rate.
+> Blue is scoring, red is sampling, green works. And now you can see the labels
+> carry their own strength — the cognate 8V82 cell is five seeds out of five at
+> rank two, which is a strong claim; the one above it is three of five at rank
+> seven, which is a much weaker one. Reporting a success rate alone collapses this
+> entire picture into eight zeros."
+
+## Beat 6 — The test (~25 s)
+
+Click **Run exact permutation test**.
+
+> "Last thing. That receptor-versus-modulator asymmetry — is it just four
+> structures and small numbers? This takes the same sixteen counts and rearranges
+> them every possible way: forty-eight thousand and forty-eight distinct
+> arrangements, computing now. Observed value in red. Receptor axis, p equals
+> zero-point-zero-two-nine. Modulator axis, zero-point-five. The asymmetry is in
+> the receptor, and it isn't chance."
+
+## Beat 7 — Land it (~10 s)
+
+Stop clicking.
+
+> "Which is the practical result: at this site, benchmark the receptor before you
+> screen, and always report any-pose beside top-one — because the gap between
+> them tells you whether your problem is fixable."
+
+---
+
+---
+
+# Part 3 — Anticipated questions
+
+## From the deck
+
 **Why not flexible receptor docking?** It's the right next experiment. Rigid
 receptor is the standard Vina setting and the one most screens actually use, so it
 is the condition worth characterizing first — but the induced-fit explanation for
@@ -305,3 +428,24 @@ those two and failed for the other two on geometry alone would be a strange box.
 the honest answer for a sampling failure. The evidence against it is that the
 other three receptors recover poses with the same setting, and that five
 independent seeds all failed the same way.
+
+## At the demo page
+
+**Any specific pair.** Click it. Every one of the sixteen cells has its five seeds
+behind it, with rank-1 RMSD, best-sampled RMSD, and the rank at which the best
+pose appeared.
+
+**"Your paper discusses one scoring failure, but the matrix shows two."** The
+honest answer is on screen: three of five seeds at rank seven is real, but it is
+much weaker than five of five at rank two, which is why the manuscript rests on
+the cognate 8V82 case and treats the other as a weaker instance of the same
+mechanism.
+
+**"Where do these numbers come from?"** `matrix_summary.csv`, written by
+`matrix_runner.py` and re-derived by the notebook's verification cell, which
+passes 44 of 44 checks from a clean clone of the public repository.
+
+**"Is this live docking?"** No, and say so plainly. It is the archived 80-run
+result made interrogable. Re-running 80 Vina jobs takes hours; the point of the
+page is that the per-cell detail behind a success rate is what carries the
+argument, and that detail is already recorded.
